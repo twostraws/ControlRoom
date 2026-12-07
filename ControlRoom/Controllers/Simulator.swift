@@ -227,5 +227,13 @@ extension Simulator {
 
     /// Users whichever simulator simctl feels like; if there's only one active it will be used,
     /// but if there's more than one simctl just picks one.
-    static let `default` = Simulator(name: "Default", udid: "booted", state: .booted, runtime: nil, deviceType: nil, dataPath: "<default data path>")
+    /// default data path for `simctl`: `~/Library/Developer/CoreSimulator/Devices/<Device_ID>/data/`
+    private(set) static var `default` = Simulator(name: "Default", udid: "booted", state: .booted, runtime: nil, deviceType: nil, dataPath: "<default data path>")
+
+    /// Updates `default`'s runtime, device type and data path from the first booted simulator found.
+    static func refreshDefault(from simulators: [Simulator]) {
+        let bootedSimulator = simulators.first { $0.state == .booted }
+
+        `default` = Simulator(name: "Default", udid: "booted", state: .booted, runtime: bootedSimulator?.runtime, deviceType: bootedSimulator?.deviceType, dataPath: bootedSimulator?.dataPath ?? "<default data path>")
+    }
 }
