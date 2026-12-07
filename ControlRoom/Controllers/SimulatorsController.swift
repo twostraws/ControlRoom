@@ -149,6 +149,7 @@ class SimulatorsController: ObservableObject {
         self.runtimes = runtimes.runtimes
         loadingStatus = .success
         allSimulators = final
+        Simulator.refreshDefault(from: final)
         filterSimulators()
     }
 

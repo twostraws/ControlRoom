@@ -87,13 +87,22 @@
 		ACDF076823F7E91A00597B3B /* ApplicationType.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDF076723F7E91A00597B3B /* ApplicationType.swift */; };
 		B07F584923F99A1700256D5D /* SimCtl+SubCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07F584823F99A1700256D5D /* SimCtl+SubCommands.swift */; };
 		B07F585123F9F83800256D5D /* SimCtl+SubCommandsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B07F585023F9F83800256D5D /* SimCtl+SubCommandsTests.swift */; };
+		A1C0FFEE2D0000000000000B /* RouteProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D0000000000000A /* RouteProgressTests.swift */; };
+		A1C0FFEE2D00000000000004 /* GPXRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D00000000000003 /* GPXRouteTests.swift */; };
+		A1C0FFEE2D00000000000013 /* GPXRouteExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D00000000000012 /* GPXRouteExportTests.swift */; };
 		B852E2EB2DA39225003F5FD6 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = B852E2EA2DA39225003F5FD6 /* KeyboardShortcuts */; };
 		B8C54DB92DA308E90037143E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B8C54DB82DA308E90037143E /* Localizable.xcstrings */; };
 		C9C203E42B1788270081E1EF /* LocalSearchController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C203E32B1788270081E1EF /* LocalSearchController.swift */; };
 		C9C203E62B1788C90081E1EF /* LocalSearchResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C203E52B1788C90081E1EF /* LocalSearchResult.swift */; };
 		C9C203ED2B17FEA80081E1EF /* LocalSearchRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C203EC2B17FEA80081E1EF /* LocalSearchRowView.swift */; };
+		A1C0FFEE2D0000000000000F /* SavedScenariosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D0000000000000E /* SavedScenariosView.swift */; };
+		A1C0FFEE2D0000000000000D /* MapPinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D0000000000000C /* MapPinView.swift */; };
+		A1C0FFEE2D00000000000009 /* ScenarioActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D00000000000008 /* ScenarioActionsView.swift */; };
+		A1C0FFEE2D00000000000007 /* CurrentScenarioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D00000000000006 /* CurrentScenarioView.swift */; };
 		E04B47322B07B66F00DAE338 /* LocationsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04B47312B07B66F00DAE338 /* LocationsController.swift */; };
 		E04B47342B07B72C00DAE338 /* Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04B47332B07B72C00DAE338 /* Location.swift */; };
+		A1C0FFEE2D00000000000002 /* GPXRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D00000000000001 /* GPXRoute.swift */; };
+		A1C0FFEE2D00000000000011 /* GPXDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2D00000000000010 /* GPXDocument.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -194,14 +203,23 @@
 		B07F584823F99A1700256D5D /* SimCtl+SubCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SimCtl+SubCommands.swift"; sourceTree = "<group>"; };
 		B07F584E23F9F83800256D5D /* ControlRoomTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ControlRoomTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B07F585023F9F83800256D5D /* SimCtl+SubCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SimCtl+SubCommandsTests.swift"; sourceTree = "<group>"; };
+		A1C0FFEE2D0000000000000A /* RouteProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteProgressTests.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D00000000000003 /* GPXRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXRouteTests.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D00000000000012 /* GPXRouteExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXRouteExportTests.swift; sourceTree = "<group>"; };
 		B07F585223F9F83800256D5D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B8C54DB72DA308920037143E /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Main.strings; sourceTree = "<group>"; };
 		B8C54DB82DA308E90037143E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C9C203E32B1788270081E1EF /* LocalSearchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSearchController.swift; sourceTree = "<group>"; };
 		C9C203E52B1788C90081E1EF /* LocalSearchResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSearchResult.swift; sourceTree = "<group>"; };
 		C9C203EC2B17FEA80081E1EF /* LocalSearchRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSearchRowView.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D0000000000000E /* SavedScenariosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedScenariosView.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D0000000000000C /* MapPinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapPinView.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D00000000000008 /* ScenarioActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioActionsView.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D00000000000006 /* CurrentScenarioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentScenarioView.swift; sourceTree = "<group>"; };
 		E04B47312B07B66F00DAE338 /* LocationsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsController.swift; sourceTree = "<group>"; };
 		E04B47332B07B72C00DAE338 /* Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Location.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D00000000000001 /* GPXRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXRoute.swift; sourceTree = "<group>"; };
+		A1C0FFEE2D00000000000010 /* GPXDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPXDocument.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -322,6 +340,8 @@
 				5534158523FE1AC4005C0A41 /* Flow.swift */,
 				C9C203E52B1788C90081E1EF /* LocalSearchResult.swift */,
 				E04B47332B07B72C00DAE338 /* Location.swift */,
+				A1C0FFEE2D00000000000001 /* GPXRoute.swift */,
+				A1C0FFEE2D00000000000010 /* GPXDocument.swift */,
 				51AB56E62A140D53002B5A67 /* NSColor-Conversions.swift */,
 				51AB56EE2A143BC0002B5A67 /* PickedColor.swift */,
 				555A145B23F70CCF00313BC5 /* Process.swift */,
@@ -478,6 +498,7 @@
 			children = (
 				B07F585823F9F99F00256D5D /* Controllers */,
 				B07F585223F9F83800256D5D /* Info.plist */,
+				A1C0FFEE2D00000000000005 /* Helpers */,
 			);
 			path = ControlRoomTests;
 			sourceTree = "<group>";
@@ -486,8 +507,18 @@
 			isa = PBXGroup;
 			children = (
 				B07F585023F9F83800256D5D /* SimCtl+SubCommandsTests.swift */,
+				A1C0FFEE2D0000000000000A /* RouteProgressTests.swift */,
 			);
 			path = Controllers;
+			sourceTree = "<group>";
+		};
+		A1C0FFEE2D00000000000005 /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0FFEE2D00000000000003 /* GPXRouteTests.swift */,
+				A1C0FFEE2D00000000000012 /* GPXRouteExportTests.swift */,
+			);
+			path = Helpers;
 			sourceTree = "<group>";
 		};
 		C9C203EB2B17FE900081E1EF /* LocationVIew */ = {
@@ -495,6 +526,10 @@
 			children = (
 				70BE435923F54B7200FD6282 /* LocationView.swift */,
 				C9C203EC2B17FEA80081E1EF /* LocalSearchRowView.swift */,
+				A1C0FFEE2D0000000000000E /* SavedScenariosView.swift */,
+				A1C0FFEE2D0000000000000C /* MapPinView.swift */,
+				A1C0FFEE2D00000000000008 /* ScenarioActionsView.swift */,
+				A1C0FFEE2D00000000000006 /* CurrentScenarioView.swift */,
 			);
 			path = LocationVIew;
 			sourceTree = "<group>";
@@ -699,12 +734,18 @@
 				511BA5A223F41A5900E3E660 /* Binding-OnChange.swift in Sources */,
 				55DF68BD23F8C76800E717D3 /* Collection.swift in Sources */,
 				E04B47342B07B72C00DAE338 /* Location.swift in Sources */,
+				A1C0FFEE2D00000000000002 /* GPXRoute.swift in Sources */,
+				A1C0FFEE2D00000000000011 /* GPXDocument.swift in Sources */,
 				51AB56D92A127F9F002B5A67 /* ChromeRenderer.swift in Sources */,
 				511BA59823F4096800E3E660 /* Simulator.swift in Sources */,
 				51AB56DE2A13D14A002B5A67 /* DeepLink.swift in Sources */,
 				51AB56E52A13D3F6002B5A67 /* DeepLinkEditorView.swift in Sources */,
 				51AB56DC2A129647002B5A67 /* ChromeRendererTypes.swift in Sources */,
 				C9C203ED2B17FEA80081E1EF /* LocalSearchRowView.swift in Sources */,
+				A1C0FFEE2D0000000000000F /* SavedScenariosView.swift in Sources */,
+				A1C0FFEE2D0000000000000D /* MapPinView.swift in Sources */,
+				A1C0FFEE2D00000000000009 /* ScenarioActionsView.swift in Sources */,
+				A1C0FFEE2D00000000000007 /* CurrentScenarioView.swift in Sources */,
 				551F8CF723F4BEAC0006D1BD /* TypeIdentifier.swift in Sources */,
 				551F8CF123F498C30006D1BD /* SimulatorsController.swift in Sources */,
 				ACCD798C240ADEE20004ECE5 /* NotificationEditorView.swift in Sources */,
@@ -742,6 +783,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				B07F585123F9F83800256D5D /* SimCtl+SubCommandsTests.swift in Sources */,
+				A1C0FFEE2D0000000000000B /* RouteProgressTests.swift in Sources */,
+				A1C0FFEE2D00000000000004 /* GPXRouteTests.swift in Sources */,
+				A1C0FFEE2D00000000000013 /* GPXRouteExportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

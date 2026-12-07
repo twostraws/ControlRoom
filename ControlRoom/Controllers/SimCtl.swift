@@ -235,6 +235,46 @@ enum SimCtl: CommandLineCommandExecuter {
         execute(.privacy(deviceId: simulator, action: .reset, service: permission, appBundleId: appID))
     }
 
+    static func listLocationScenarios(_ simulator: String, completion: @escaping ([String]) -> Void) {
+        execute(.locationList(deviceId: simulator)) { result in
+            var scenarios = [String]()
+
+            if case .success(let data) = result, let output = String(data: data, encoding: .utf8) {
+                scenarios = parseLocationScenarios(output)
+            }
+
+            DispatchQueue.main.async {
+                completion(scenarios)
+            }
+        }
+    }
+
+    /// Parses the output of `simctl location list`: a "Name  Description" header, a "====" separator, then one scenario per row.
+    static func parseLocationScenarios(_ output: String) -> [String] {
+        let lines = output.components(separatedBy: .newlines)
+
+        guard let header = lines.first, let descriptionColumn = header.range(of: "Description") else { return [] }
+
+        let nameWidth = header.distance(from: header.startIndex, to: descriptionColumn.lowerBound)
+
+        return lines.dropFirst(2).compactMap { line in
+            let name = line.prefix(nameWidth).trimmingCharacters(in: .whitespaces)
+            return name.isEmpty ? nil : name
+        }
+    }
+
+    static func runLocationScenario(_ simulator: String, scenario: String) {
+        execute(.locationRun(deviceId: simulator, scenario: scenario))
+    }
+
+    static func startLocationSegment(_ simulator: String, segment: GPXRoute.Segment, update: LocationUpdate? = nil) {
+        execute(.locationStart(deviceId: simulator, segment: segment, update: update))
+    }
+
+    static func clearLocation(_ simulator: String) {
+        execute(.locationClear(deviceId: simulator))
+    }
+
     static func getAppContainer(_ simulator: String, appID: String, completion: @escaping (URL?) -> Void) {
         execute(.getAppContainer(deviceId: simulator, appBundleID: appID)) { result in
             let url: URL?
