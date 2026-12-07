@@ -53,13 +53,16 @@ struct LocationView: View {
     @State private var isJittering: Bool = false
     private let jitterTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    var annotations: [CLLocationCoordinate2D] {
-        if let pinnedLocation = pinnedLocation {
-            return [pinnedLocation]
-        } else {
-            return []
-        }
-    }
+    /// Whether the view sets a single location or runs a scenario.
+    @State private var mode = Mode.singleLocation
+    /// The route being built or edited in scenario mode.
+    @State private var currentRoute = GPXRoute(name: "")
+    /// The simulator scenario picked from the scenario list. Simulator scenarios can't be edited.
+    @State private var selectedSimulatorScenario: String?
+    /// Current scenario table selection.
+    @State private var selectedScenario: LocationScenario.ID?
+    /// Set when a new scenario is started with New or Add to route, so the current scenario table shows.
+    @State private var isNewScenario = false
 
     /// User-facing text describing `currentLocation`
     var locationText: String {
@@ -70,7 +73,20 @@ struct LocationView: View {
     var body: some View {
         Form {
             VStack {
-                Text("Move the map, paste in coordinates or search for a location, then click Activate to update the simulator to match your centered coordinate.")
+                Picker("Mode", selection: $mode.onChange(modeChanged)) {
+                    ForEach(Mode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
+                switch mode {
+                case .singleLocation:
+                    Text("Move the map, paste in coordinates or search for a location, then click Activate to update the simulator to match your centered coordinate.")
+                case .scenarios:
+                    Text("Build a route by moving the map and clicking Add to route, import a GPX file, or pick a saved scenario, then click Run.")
+                }
 
                 GeometryReader { proxy in
                     HStack {
@@ -81,8 +97,10 @@ struct LocationView: View {
                                         performLocalSearch()
                                     }
                                 ZStack {
-                                    Map(coordinateRegion: $currentLocation.region, annotationItems: annotations) { location in
-                                        MapMarker(coordinate: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude), tint: .red)
+                                    Map(coordinateRegion: $currentLocation.region, annotationItems: annotations) { pin in
+                                        MapAnnotation(coordinate: pin.coordinate) {
+                                            MapPinView(pin: pin)
+                                        }
                                     }
                                     .cornerRadius(5)
 
@@ -125,20 +143,36 @@ struct LocationView: View {
 
                         .keyboardShortcut(.defaultAction)
 
-                        Table(of: Location.self, selection: $previouslyPickedLocation.onChange(updatePickedLocation)) {
-                            TableColumn("Saved locations", value: \.name)
-                        } rows: {
-                            ForEach(locationsController.locations) { location in
-                                TableRow(location)
-                                    .contextMenu {
-                                        Button("Delete") {
-                                            locationsController.delete(location.id)
+                        switch mode {
+                        case .singleLocation:
+                            Table(of: Location.self, selection: $previouslyPickedLocation.onChange(updatePickedLocation)) {
+                                TableColumn("Saved locations", value: \.name)
+                            } rows: {
+                                ForEach(locationsController.locations) { location in
+                                    TableRow(location)
+                                        .contextMenu {
+                                            Button("Delete") {
+                                                locationsController.delete(location.id)
+                                            }
                                         }
-                                    }
+                                }
                             }
+                            .cornerRadius(5)
+                            .frame(width: proxy.size.width * 0.3)
+                        case .scenarios:
+                            // Like a split view's detail column: only while a scenario is selected, or a new one was started.
+                            if isNewScenario || selectedScenario != nil {
+                                CurrentScenarioView(route: $currentRoute, simulatorScenario: selectedSimulatorScenario, savedLocations: locationsController.locations, progress: currentRouteProgress)
+                                    .frame(width: proxy.size.width * 0.25)
+                            }
+
+                            SavedScenariosView(
+                                locationsController: locationsController,
+                                selectedScenario: $selectedScenario,
+                                onSelectionChange: updatePickedScenario
+                            )
+                            .frame(width: proxy.size.width * 0.3)
                         }
-                        .cornerRadius(5)
-                        .frame(width: proxy.size.width * 0.3)
                     }
                 }
                 .padding(.bottom, 10)
@@ -146,13 +180,27 @@ struct LocationView: View {
                 HStack {
                     Text("Coordinates: \(locationText)")
                         .textSelection(.enabled)
-                    Button("Copy", action: copyCoordinatesToClipboard)
-                    Spacer()
-                    Toggle("Jitter location", isOn: $isJittering)
-                        .toggleStyle(.checkbox)
-                    Button("Activate", action: changeLocation)
-                    Button("Save") {
-                        isShowingNewLocationAlert.toggle()
+
+                    switch mode {
+                    case .singleLocation:
+                        Button("Copy", action: copyCoordinatesToClipboard)
+                        Spacer()
+                        Toggle("Jitter location", isOn: $isJittering)
+                            .toggleStyle(.checkbox)
+                        Button("Activate", action: changeLocation)
+                        Button("Save") {
+                            isShowingNewLocationAlert.toggle()
+                        }
+                    case .scenarios:
+                        ScenarioActionsView(
+                            locationsController: locationsController,
+                            simulatorID: simulator.udid,
+                            coordinate: currentLocation.center,
+                            route: $currentRoute,
+                            simulatorScenario: $selectedSimulatorScenario,
+                            selectedScenario: $selectedScenario,
+                            isNewScenario: $isNewScenario
+                        )
                     }
                 }
             }
@@ -173,6 +221,17 @@ struct LocationView: View {
             TextField("Name", text: $newLocationName)
             Button("Save", action: savePickedLocation)
             Button("Cancel", role: .cancel) { }
+        }
+        .onAppear {
+            locationsController.loadSimulatorScenarios(for: simulator.udid)
+        }
+        .onChange(of: currentRoute.waypoints) { _ in locationsController.resetRouteProgress() }
+        .onChange(of: currentRoute.speeds) { _ in locationsController.resetRouteProgress() }
+        .onChange(of: locationsController.routes) { routes in
+            // Keep the loaded route's name in step when it is renamed in the saved scenarios table.
+            if let saved = routes.first(where: { $0.id == currentRoute.id }), saved.name != currentRoute.name {
+                currentRoute.name = saved.name
+            }
         }
     }
 
@@ -248,5 +307,76 @@ struct LocationView: View {
     private func updatePickedLocation() {
         guard let location = locationsController.item(with: previouslyPickedLocation) else { return }
         currentLocation = location
+    }
+}
+
+extension LocationView {
+    /// How far the current route has got, if it is the one running.
+    private var currentRouteProgress: RouteProgress? {
+        locationsController.routeProgress.flatMap { $0.routeID == currentRoute.id ? $0 : nil }
+    }
+
+    /// Map pins: the route's locations numbered in order in scenario mode, otherwise the activated location.
+    private var annotations: [MapPin] {
+        if mode == .scenarios {
+            var pins = [MapPin]()
+
+            for (index, waypoint) in currentRoute.waypoints.enumerated() {
+                let coordinate = CLLocationCoordinate2D(latitude: waypoint.latitude, longitude: waypoint.longitude)
+                let state = currentRouteProgress?.state(ofWaypointAt: index) ?? .upcoming
+
+                // Pins are identified by coordinate, so a point the route visits twice gets one pin with both numbers.
+                // Its color shows the previous location first, then one still to be reached, then passed.
+                if let existing = pins.firstIndex(where: { $0.id == coordinate.id }) {
+                    pins[existing].numbers.append(index + 1)
+
+                    if state == .previous || (state == .upcoming && pins[existing].state == .passed) {
+                        pins[existing].state = state
+                    }
+                } else {
+                    pins.append(MapPin(coordinate: coordinate, numbers: [index + 1], state: state))
+                }
+            }
+
+            return pins
+        } else if let pinnedLocation {
+            return [MapPin(coordinate: pinnedLocation, numbers: [])]
+        } else {
+            return []
+        }
+    }
+
+    /// Whether the view sets a single location or runs a scenario.
+    private enum Mode: String, CaseIterable {
+        case singleLocation = "Single location"
+        case scenarios = "Scenarios"
+    }
+
+    /// Stops jittering when leaving single location mode, so it doesn't fight a running scenario.
+    private func modeChanged() {
+        if mode == .scenarios {
+            isJittering = false
+        }
+    }
+
+    /// Loads the picked scenario: a saved route into the current route, or a simulator scenario as read-only.
+    private func updatePickedScenario() {
+        isNewScenario = false
+
+        // Deselected: close the current scenario.
+        guard let scenario = locationsController.scenarios.first(where: { $0.id == selectedScenario }) else {
+            selectedSimulatorScenario = nil
+            currentRoute = GPXRoute(name: "")
+            return
+        }
+
+        switch scenario {
+        case .simulator(let name):
+            selectedSimulatorScenario = name
+            currentRoute = GPXRoute(name: "")
+        case .route(let route):
+            selectedSimulatorScenario = nil
+            currentRoute = route
+        }
     }
 }

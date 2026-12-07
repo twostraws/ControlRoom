@@ -67,6 +67,9 @@
         }
       }
     },
+    "%@ m/s" : {
+
+    },
     "0%" : {
       "localizations" : {
         "ar" : {
@@ -156,6 +159,9 @@
           }
         }
       }
+    },
+    "Add to route" : {
+
     },
     "Alert" : {
       "localizations" : {
@@ -287,6 +293,9 @@
         }
       }
     },
+    "At least 2 locations are required to run." : {
+
+    },
     "Battery state:" : {
       "localizations" : {
         "ar" : {
@@ -326,6 +335,9 @@
           }
         }
       }
+    },
+    "Build a route by moving the map and clicking Add to route, import a GPX file, or pick a saved scenario, then click Run." : {
+
     },
     "Built thanks to the contributions of:" : {
       "localizations" : {
@@ -376,6 +388,12 @@
           }
         }
       }
+    },
+    "Change" : {
+
+    },
+    "Change speed" : {
+
     },
     "Choose the device type and operating system for the new simulator" : {
       "localizations" : {
@@ -517,6 +535,12 @@
         }
       }
     },
+    "Couldn't export GPX file" : {
+
+    },
+    "Couldn't import GPX file" : {
+
+    },
     "Create" : {
       "localizations" : {
         "ar" : {
@@ -586,6 +610,12 @@
           }
         }
       }
+    },
+    "Current scenario" : {
+
+    },
+    "Custom…" : {
+
     },
     "Customize…" : {
       "localizations" : {
@@ -877,6 +907,9 @@
         }
       }
     },
+    "Enter location" : {
+
+    },
     "Enter the full path to a trusted root certificate" : {
       "localizations" : {
         "ar" : {
@@ -906,6 +939,9 @@
           }
         }
       }
+    },
+    "Export as GPX…" : {
+
     },
     "Fetching simulator list…" : {
       "localizations" : {
@@ -967,6 +1003,9 @@
         }
       }
     },
+    "Import GPX…" : {
+
+    },
     "Increase Contrast" : {
       "localizations" : {
         "ar" : {
@@ -1006,6 +1045,12 @@
           }
         }
       }
+    },
+    "Latitude" : {
+
+    },
+    "Latitude from -90 to 90, longitude from -180 to 180." : {
+
     },
     "Launch" : {
       "localizations" : {
@@ -1083,6 +1128,9 @@
     "Logging:" : {
 
     },
+    "Longitude" : {
+
+    },
     "Mac → Simulator" : {
       "localizations" : {
         "ar" : {
@@ -1113,7 +1161,16 @@
         }
       }
     },
+    "Meters" : {
+
+    },
+    "Meters per second" : {
+
+    },
     "Misc" : {
+
+    },
+    "Mode" : {
 
     },
     "Move the map, paste in coordinates or search for a location, then click Activate to update the simulator to match your centered coordinate." : {
@@ -1145,6 +1202,12 @@
           }
         }
       }
+    },
+    "New" : {
+
+    },
+    "New location" : {
+
     },
     "No saved deep links created yet." : {
       "localizations" : {
@@ -1185,6 +1248,9 @@
           }
         }
       }
+    },
+    "OK" : {
+
     },
     "On/Off Labels" : {
       "localizations" : {
@@ -1406,6 +1472,9 @@
         }
       }
     },
+    "Rename scenario" : {
+
+    },
     "Rename Simulator" : {
       "localizations" : {
         "ar" : {
@@ -1435,6 +1504,9 @@
           }
         }
       }
+    },
+    "Rename…" : {
+
     },
     "Reopen last URL" : {
       "localizations" : {
@@ -1546,6 +1618,21 @@
         }
       }
     },
+    "Run" : {
+
+    },
+    "Run with distance" : {
+
+    },
+    "Run with distance…" : {
+
+    },
+    "Run with interval" : {
+
+    },
+    "Run with interval…" : {
+
+    },
     "Save" : {
       "localizations" : {
         "ar" : {
@@ -1626,6 +1713,9 @@
         }
       }
     },
+    "Save scenario" : {
+
+    },
     "Save to: %@" : {
       "localizations" : {
         "ar" : {
@@ -1676,6 +1766,9 @@
         }
       }
     },
+    "Saved scenarios" : {
+
+    },
     "Screenshot Format:" : {
       "localizations" : {
         "ar" : {
@@ -1695,6 +1788,9 @@
           }
         }
       }
+    },
+    "Seconds" : {
+
     },
     "Select a simulator from the list." : {
       "localizations" : {
@@ -1725,6 +1821,12 @@
           }
         }
       }
+    },
+    "Send a location update every this many meters travelled." : {
+
+    },
+    "Send a location update every this many seconds." : {
+
     },
     "Send Push" : {
       "localizations" : {
@@ -1866,6 +1968,9 @@
         }
       }
     },
+    "Simulator scenario: %@ (can't be edited)" : {
+
+    },
     "Smart Invert" : {
       "localizations" : {
         "ar" : {
@@ -1915,6 +2020,9 @@
           }
         }
       }
+    },
+    "Stop" : {
+
     },
     "Stop Recording" : {
       "localizations" : {

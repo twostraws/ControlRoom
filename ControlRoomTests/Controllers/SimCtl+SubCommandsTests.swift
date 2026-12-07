@@ -74,4 +74,61 @@ class SimCtlSubCommandsTests: XCTestCase {
         let expectation = ["simctl", "spawn", "-w", "device1", "defaults read"]
         XCTAssertEqual(command.arguments, expectation)
     }
+
+    func testLocationList() throws {
+        let command: SimCtl.Command = .locationList(deviceId: "device1")
+        let expectation = ["simctl", "location", "device1", "list"]
+        XCTAssertEqual(command.arguments, expectation)
+    }
+
+    func testLocationClear() throws {
+        let command: SimCtl.Command = .locationClear(deviceId: "device1")
+        let expectation = ["simctl", "location", "device1", "clear"]
+        XCTAssertEqual(command.arguments, expectation)
+    }
+
+    func testLocationRun() throws {
+        let command: SimCtl.Command = .locationRun(deviceId: "device1", scenario: "City Bicycle Ride")
+        let expectation = ["simctl", "location", "device1", "run", "City Bicycle Ride"]
+        XCTAssertEqual(command.arguments, expectation)
+    }
+
+    func testLocationStart() throws {
+        let segment = GPXRoute.Segment(waypoints: [.init(latitude: 37.5, longitude: -122.25), .init(latitude: 40.5, longitude: -73.75)], speed: 20)
+        let command: SimCtl.Command = .locationStart(deviceId: "device1", segment: segment)
+        let expectation = ["simctl", "location", "device1", "start", "--speed=20.0", "37.5,-122.25", "40.5,-73.75"]
+        XCTAssertEqual(command.arguments, expectation)
+    }
+
+    func testLocationStartWithDistance() throws {
+        let segment = GPXRoute.Segment(waypoints: [.init(latitude: 1, longitude: 2), .init(latitude: 3, longitude: 4), .init(latitude: 5, longitude: 6)], speed: 260)
+        let command: SimCtl.Command = .locationStart(deviceId: "device1", segment: segment, update: .distance(1000))
+        let expectation = ["simctl", "location", "device1", "start", "--speed=260.0", "--distance=1000.0", "1.0,2.0", "3.0,4.0", "5.0,6.0"]
+        XCTAssertEqual(command.arguments, expectation)
+    }
+
+    func testLocationStartWithInterval() throws {
+        let segment = GPXRoute.Segment(waypoints: [.init(latitude: 1, longitude: 2), .init(latitude: 3, longitude: 4)], speed: 7.5)
+        let command: SimCtl.Command = .locationStart(deviceId: "device1", segment: segment, update: .interval(0.5))
+        let expectation = ["simctl", "location", "device1", "start", "--speed=7.5", "--interval=0.5", "1.0,2.0", "3.0,4.0"]
+        XCTAssertEqual(command.arguments, expectation)
+    }
+
+    func testParseLocationScenarios() throws {
+        let output = """
+        Name                 Description
+        ========================================================
+        City Run             City Run
+        City Bicycle Ride    City Bicycle Ride
+        Freeway Drive        Freeway Drive
+        Apple                Apple
+
+        """
+        XCTAssertEqual(SimCtl.parseLocationScenarios(output), ["City Run", "City Bicycle Ride", "Freeway Drive", "Apple"])
+    }
+
+    func testParseLocationScenariosWithUnexpectedOutput() throws {
+        XCTAssertEqual(SimCtl.parseLocationScenarios(""), [])
+        XCTAssertEqual(SimCtl.parseLocationScenarios("Invalid device: device1"), [])
+    }
 }

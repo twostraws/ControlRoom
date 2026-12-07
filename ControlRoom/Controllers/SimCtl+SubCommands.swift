@@ -192,6 +192,32 @@ extension SimCtl {
             Command("location", arguments: [deviceId, "set", "\(latitude),\(longitude)"])
         }
 
+        /// List the available location simulation scenarios.
+        static func locationList(deviceId: String) -> Command {
+            Command("location", arguments: [deviceId, "list"])
+        }
+
+        /// Stop any running location scenario and clear any simulated location.
+        static func locationClear(deviceId: String) -> Command {
+            Command("location", arguments: [deviceId, "clear"])
+        }
+
+        /// Run a location simulation scenario listed by `location list`.
+        static func locationRun(deviceId: String, scenario: String) -> Command {
+            Command("location", arguments: [deviceId, "run", scenario])
+        }
+
+        /// Move the location along the waypoints of a route segment at its speed, interpolating between them over time.
+        static func locationStart(deviceId: String, segment: GPXRoute.Segment, update: LocationUpdate? = nil) -> Command {
+            var arguments = [deviceId, "start", "--speed=\(segment.speed)"]
+
+            if let update {
+                arguments += update.arguments
+            }
+
+            return Command("location", arguments: arguments + segment.waypoints.map { "\($0.latitude),\($0.longitude)" })
+        }
+
         /// enable or disable verbose logging for a device
         static func logverbose(deviceId: String?, isEnabled: Bool = false) -> Command {
             var arguments = [String]()
@@ -661,6 +687,23 @@ extension SimCtl {
                 case .udid(let udids):
                     return ["--udid="] + udids
                 }
+            }
+        }
+    }
+
+    /// How often location updates are issued while moving between waypoints.
+    enum LocationUpdate {
+        /// Issue an update every given number of meters travelled.
+        case distance(Double)
+        /// Issue an update every given number of seconds.
+        case interval(TimeInterval)
+
+        var arguments: [String] {
+            switch self {
+            case .distance(let meters):
+                return ["--distance=\(meters)"]
+            case .interval(let seconds):
+                return ["--interval=\(seconds)"]
             }
         }
     }
