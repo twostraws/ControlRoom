@@ -10,6 +10,7 @@ import Foundation
 import AppKit
 
 struct Application: Hashable, Comparable {
+
     let url: URL?
     let type: ApplicationType?
     let displayName: String
@@ -62,17 +63,44 @@ struct Application: Hashable, Comparable {
         bundleURL = URL(string: application.bundlePath)
     }
 
-	var icon: NSImage? {
-		guard let imageURLs else { return nil }
+    init?(application: DeviceCtl.AppInfo) {
+        // devicectl returns file:// URLs
+        guard let url = URL(string: application.url) else { return nil }
 
-		for iconURL in imageURLs {
-			if let iconImage = NSImage(contentsOf: iconURL) {
-				return iconImage
-			}
-		}
+        self.url = url
+        type = application.type
+        displayName = application.name
+        bundleIdentifier = application.bundleIdentifier
 
-		return nil
-	}
+        // Use the version info from devicectl directly
+        versionNumber = application.version ?? ""
+        buildNumber = application.bundleVersion ?? ""
+
+        // Try to get icon from Info.plist if the URL is accessible
+        let plistURL = url.appendingPathComponent("Info.plist")
+        let plistDictionary = NSDictionary(contentsOf: plistURL)
+
+        imageURLs = Self.fetchIconName(plistDictionary: plistDictionary)
+            .sorted(by: >)
+            .compactMap { Bundle(url: url)?.urlForImageResource($0) }
+
+        // devicectl doesn't provide these paths in the JSON
+        dataFolderURL = nil
+        firstAppGroupFolderURL = nil
+        bundleURL = url
+    }
+
+    var icon: NSImage? {
+        guard let imageURLs else { return nil }
+
+        for iconURL in imageURLs {
+            if let iconImage = NSImage(contentsOf: iconURL) {
+                return iconImage
+            }
+        }
+
+        return nil
+    }
 
     private static func fetchIconName(plistDictionary: NSDictionary?) -> [String] {
 		guard let plistDictionary else { return [] }
