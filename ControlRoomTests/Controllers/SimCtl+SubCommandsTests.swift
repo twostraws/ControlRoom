@@ -39,6 +39,18 @@ class SimCtlSubCommandsTests: XCTestCase {
         XCTAssertEqual(command.arguments, expectation)
     }
 
+    func testStraighteningSmartQuotesFixesBrokenPayload() throws {
+        let payload = "{\u{201C}aps\u{201D}: {\u{201C}alert\u{201D}: \u{201C}It\u{2019}s here\u{201D}}}"
+        let fixed = SimCtl.straighteningSmartQuotes(in: payload)
+        XCTAssertEqual(fixed, "{\"aps\": {\"alert\": \"It\u{2019}s here\"}}")
+        XCTAssertNoThrow(try JSONSerialization.jsonObject(with: Data(fixed.utf8)))
+    }
+
+    func testStraighteningSmartQuotesKeepsValidPayload() throws {
+        let payload = "{\"aps\": {\"alert\": \"She said \u{201C}hi\u{201D}\"}}"
+        XCTAssertEqual(SimCtl.straighteningSmartQuotes(in: payload), payload)
+    }
+
     func testScreenshot() throws {
         let command: SimCtl.Command = .io(deviceId: "device1", operation: .screenshot(type: .png, display: .internal, mask: .ignored, url: "~/my-image.png"))
         let expectation = ["simctl", "io", "device1", "screenshot", "--type=png", "--display=internal", "--mask=ignored", "~/my-image.png"]

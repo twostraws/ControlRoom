@@ -205,6 +205,7 @@ enum SimCtl: CommandLineCommandExecuter {
         let tempDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
         let fileName = "\(UUID().uuidString).json"
         let tempFile = tempDirectory.appendingPathComponent(fileName)
+        let jsonPayload = straighteningSmartQuotes(in: jsonPayload)
         do {
             try jsonPayload.write(to: tempFile, atomically: true, encoding: .utf8)
             execute(.push(deviceId: simulator, appBundleId: appID, json: .path(tempFile.path))) { _ in
@@ -213,6 +214,22 @@ enum SimCtl: CommandLineCommandExecuter {
         } catch {
             print("Cannot write json payload to \(tempFile.path)")
         }
+    }
+
+    /// macOS turns typed straight quotes into smart quotes in text editors, which breaks JSON.
+    /// Returns the payload unchanged when it is already valid JSON, otherwise replaces
+    /// smart double quotes with straight ones so the payload can be parsed.
+    static func straighteningSmartQuotes(in jsonPayload: String) -> String {
+        if let data = jsonPayload.data(using: .utf8),
+           (try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])) != nil {
+            return jsonPayload
+        }
+
+        var result = jsonPayload
+        for smartQuote in ["\u{201C}", "\u{201D}", "\u{201E}", "\u{201F}"] {
+            result = result.replacingOccurrences(of: smartQuote, with: "\"")
+        }
+        return result
     }
 
     static func openURL(_ simulator: String, URL: String) {

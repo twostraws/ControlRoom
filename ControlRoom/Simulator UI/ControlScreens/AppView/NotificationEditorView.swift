@@ -28,7 +28,7 @@ struct NotificationEditorView: View {
 
     private var fullJson: String {
         guard
-            let fullJsonString = "{\"aps\":\(notificationAps.json), \(userInfo)}".data(using: .utf8),
+            let fullJsonString = SimCtl.straighteningSmartQuotes(in: "{\"aps\":\(notificationAps.json), \(userInfo)}").data(using: .utf8),
             let jsonObject = try? JSONSerialization.jsonObject(with: fullJsonString, options: []),
             let data = try? JSONSerialization.data(withJSONObject: jsonObject, options: [.prettyPrinted]),
             let prettyPrintedJson = String(data: data, encoding: .utf8)
