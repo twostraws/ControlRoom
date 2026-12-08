@@ -12,7 +12,7 @@
 
 Control Room is a macOS app that lets you control the simulators for iOS, tvOS, and watchOS – their UI appearance, status bar configuration, and more. It wraps Apple’s own **simctl** command-line tool, so you’ll need Xcode installed.
 
-It can also control real devices paired with your Mac, by wrapping Apple’s **devicectl** tool.
+It can also control real devices paired with your Mac, by wrapping Apple’s **devicectl** tool, and its Monitor tab shows the screens of several devices and simulators side by side.
 
 You’ll need Xcode 14.0 or later to build and use Control Room on your Mac. The device features need Xcode 15 or later, which is where devicectl first shipped; they have been tested with Xcode 27.2 and an iPad on iPadOS 27.2, so an older devicectl may be missing some of the commands used here.
 
@@ -69,6 +69,17 @@ Some things worth knowing:
 - **Deleting files** goes through afcclient because devicectl has no way to delete a single item. The closest thing it has erases the app’s whole data container.
 - **Status bar overrides, Face ID and the other simulator-only settings** are not available for devices, because devicectl does not offer them.
 - All of this has only been used with an iPad, connected by cable. It has not been tried on an iPhone, Apple TV, Apple Watch or Vision Pro, and devicectl may offer fewer or different capabilities there. Devices reached over the network are untested too.
+
+
+## Monitor
+
+Choose **Monitor** at the top of the sidebar to see a thumbnail for every device and simulator you are monitoring.
+
+- Start monitoring from the Monitor sidebar, from the right-click menu in the Simulators or Devices list, or from the System tab.
+- Each screen is captured again every 1 to 30 seconds (2 by default). The latest frame of each screen is kept as one file in a folder you choose, which is `Pictures/Control Room Monitor` to begin with.
+- The dot on each tile is green while the picture is current, yellow when it is getting old, and red over a black screen once the device has stopped answering.
+- Double-click a tile to open that device in Device Hub.
+- Each tile has a record button, which saves a movie of that screen alongside your other captures.
 
 
 ## Contribution guide

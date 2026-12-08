@@ -21,6 +21,7 @@ struct SystemView: View {
 
     @EnvironmentObject var preferences: Preferences
     @EnvironmentObject var deepLinks: DeepLinksController
+    @EnvironmentObject var monitor: MonitorController
 
     @AppStorage("CRApps_LastOpenURL") private var lastOpenURL = ""
     @AppStorage("CRApps_LastCertificateFilePath") private var lastCertificateFilePath = ""
@@ -181,6 +182,12 @@ struct SystemView: View {
                     if simulator.state != .shutdown {
                         Button("Shutdown", action: shutdownDevice)
                     }
+
+                    Button(monitor.isMonitoring(simulator.udid) ? "Stop Monitoring" : "Start Monitoring") {
+                        monitor.toggle(MonitorTarget(simulator: simulator))
+                    }
+                    .disabled(isBooted == false && monitor.isMonitoring(simulator.udid) == false)
+                    .help("Keep an up-to-date picture of this simulator’s screen in the Monitor tab")
                 }
             }
 
@@ -345,6 +352,7 @@ struct SystemView_Previews: PreviewProvider {
 		SystemView(simulator: .example, captureController: CaptureController())
 			.environmentObject(preferences)
 			.environmentObject(DeepLinksController())
+			.environmentObject(MonitorController())
 			.environmentObject(ToastCenter())
     }
 }

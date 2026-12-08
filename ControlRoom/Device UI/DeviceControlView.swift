@@ -46,6 +46,7 @@ struct DeviceControlView_Previews: PreviewProvider {
         DeviceControlView(device: .preview, devicesController: DevicesController())
             .environmentObject(Preferences())
             .environmentObject(DeepLinksController())
+            .environmentObject(MonitorController())
             .environmentObject(ToastCenter())
             .frame(width: 700, height: 400)
     }

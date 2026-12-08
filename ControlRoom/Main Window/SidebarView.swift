@@ -11,6 +11,8 @@ import SwiftUI
 enum SidebarMode {
     case simulators
     case devices
+    /// A wall of live thumbnails of the devices and simulators being monitored.
+    case monitor
 }
 
 /// Shows the list of available simulators, allowing selection, filtering, and deletion.
@@ -18,6 +20,7 @@ struct SidebarView: View {
     @EnvironmentObject var preferences: Preferences
     @ObservedObject var controller: SimulatorsController
     @ObservedObject var devicesController: DevicesController
+    @EnvironmentObject var monitor: MonitorController
     @Binding var sidebarMode: SidebarMode
     @Binding var selectedDeviceID: String?
 
@@ -51,6 +54,7 @@ struct SidebarView: View {
             Picker("", selection: $sidebarMode) {
                 Text("Simulators").tag(SidebarMode.simulators)
                 Text("Devices").tag(SidebarMode.devices)
+                Text("Monitor").tag(SidebarMode.monitor)
             }
             .pickerStyle(.segmented)
             .padding([.horizontal, .top], 8)
@@ -100,12 +104,22 @@ struct SidebarView: View {
                                             if DeviceHub.isAvailable {
                                                 Button("Open in Device Hub") { DeviceHub.open(deviceID: device.udid) }
                                             }
+
+                                            Button(monitor.isMonitoring(device.udid) ? "Stop Monitoring" : "Start Monitoring") {
+                                                monitor.toggle(MonitorTarget(device: device))
+                                            }
                                         }
                                 }
                             }
                         }
                     }
                     .listStyle(.sidebar)
+                case .monitor:
+                    MonitorSidebarView(
+                        monitor: monitor,
+                        devices: filteredDevices.filter { $0.connectionState == .connected },
+                        simulators: controller.simulators.filter { $0.state == .booted }
+                    )
                 }
             }
 
@@ -146,6 +160,9 @@ struct SidebarView: View {
             case .devices:
                 devicesController.reload()
                 controller.selectedSimulatorIDs.removeAll()
+            case .monitor:
+                // The monitor list offers devices too, so they need to be kept up to date here as well.
+                devicesController.startMonitoring()
             case .simulators:
                 devicesController.stopMonitoring()
             }
@@ -204,5 +221,6 @@ struct SidebarView_Previews: PreviewProvider {
             selectedDeviceID: .constant(nil)
         )
         .environmentObject(preferences)
+        .environmentObject(MonitorController())
     }
 }

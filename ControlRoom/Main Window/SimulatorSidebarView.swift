@@ -14,6 +14,8 @@ struct SimulatorSidebarView: View {
     var simulator: Simulator
     let canShowContextualMenu: Bool
 
+    @EnvironmentObject var monitor: MonitorController
+
     @State private var action: Action?
     @State private var newName: String
 
@@ -50,6 +52,11 @@ struct SimulatorSidebarView: View {
                 }
 
                 Button("Open in Finder") { performAction(.openRoot) }
+                Divider()
+                Button(monitor.isMonitoring(simulator.udid) ? "Stop Monitoring" : "Start Monitoring") {
+                    monitor.toggle(MonitorTarget(simulator: simulator))
+                }
+                .disabled(simulator.state != .booted && monitor.isMonitoring(simulator.udid) == false)
             }
         )
         .sheet(item: $action) { action in
@@ -102,6 +109,7 @@ struct SimulatorSidebarView: View {
 struct SimulatorSidebarView_Previews: PreviewProvider {
     static var previews: some View {
         SimulatorSidebarView(simulator: .example, canShowContextualMenu: true)
+            .environmentObject(MonitorController())
     }
 }
 
