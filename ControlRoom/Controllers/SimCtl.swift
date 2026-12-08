@@ -42,6 +42,16 @@ enum SimCtl: CommandLineCommandExecuter {
     }
 
     static func boot(_ simulator: Simulator) {
+        // Xcode 27 has no Simulator app to start first: boot the simulator, then show it in Device Hub.
+        guard DeviceHub.replacesSimulatorApp == false else {
+            execute(.boot(simulator: simulator)) { _ in
+                DispatchQueue.main.async {
+                    DeviceHub.open(deviceID: simulator.udid)
+                }
+            }
+            return
+        }
+
         /// No need to check if Simulator app is already running since no second SImulator app will be spawned
         SnapshotCtl.startSimulatorApp {
             /// Wait for a little while Simulator app starts running, then proceed to boot simulator

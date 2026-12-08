@@ -67,6 +67,16 @@
         }
       }
     },
+    "%@ %lld of %lld item%@…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld of %3$lld item%4$@…"
+          }
+        }
+      }
+    },
     "0%" : {
       "localizations" : {
         "ar" : {
@@ -136,6 +146,12 @@
           }
         }
       }
+    },
+    "Add File to iPad" : {
+
+    },
+    "Add File to Mac" : {
+
     },
     "Add New" : {
       "localizations" : {
@@ -377,6 +393,9 @@
         }
       }
     },
+    "Checking whether this app exposes a readable data container…" : {
+
+    },
     "Choose the device type and operating system for the new simulator" : {
       "localizations" : {
         "ar" : {
@@ -587,6 +606,9 @@
         }
       }
     },
+    "Current folder:" : {
+
+    },
     "Customize…" : {
       "localizations" : {
         "ar" : {
@@ -626,6 +648,9 @@
           }
         }
       }
+    },
+    "Delete selected items?" : {
+
     },
     "Delete Simulator" : {
       "localizations" : {
@@ -706,6 +731,9 @@
           }
         }
       }
+    },
+    "Devices" : {
+
     },
     "Differentiate Without Color" : {
       "localizations" : {
@@ -907,6 +935,9 @@
         }
       }
     },
+    "Failed to load devices" : {
+
+    },
     "Fetching simulator list…" : {
       "localizations" : {
         "ar" : {
@@ -916,6 +947,9 @@
           }
         }
       }
+    },
+    "Files" : {
+
     },
     "Files path:" : {
       "localizations" : {
@@ -936,6 +970,9 @@
           }
         }
       }
+    },
+    "Go Up One Level" : {
+
     },
     "Grant" : {
       "localizations" : {
@@ -976,6 +1013,9 @@
           }
         }
       }
+    },
+    "Install App" : {
+
     },
     "Jitter location" : {
       "localizations" : {
@@ -1026,6 +1066,9 @@
           }
         }
       }
+    },
+    "Loading devices…" : {
+
     },
     "Locale:" : {
       "localizations" : {
@@ -1116,6 +1159,9 @@
     "Misc" : {
 
     },
+    "Modified" : {
+
+    },
     "Move the map, paste in coordinates or search for a location, then click Activate to update the simulator to match your centered coordinate." : {
       "localizations" : {
         "ar" : {
@@ -1145,6 +1191,9 @@
           }
         }
       }
+    },
+    "No devices found" : {
+
     },
     "No saved deep links created yet." : {
       "localizations" : {
@@ -1246,6 +1295,9 @@
         }
       }
     },
+    "Open in App" : {
+
+    },
     "Open in Finder" : {
       "localizations" : {
         "ar" : {
@@ -1255,6 +1307,9 @@
           }
         }
       }
+    },
+    "Open in Safari" : {
+
     },
     "Open in Terminal" : {
       "localizations" : {
@@ -1295,6 +1350,9 @@
           }
         }
       }
+    },
+    "Pair" : {
+
     },
     "Path to Terminal" : {
       "localizations" : {
@@ -1346,6 +1404,9 @@
         }
       }
     },
+    "Reboot" : {
+
+    },
     "Record %@" : {
       "localizations" : {
         "ar" : {
@@ -1375,6 +1436,9 @@
           }
         }
       }
+    },
+    "Refresh Files" : {
+
     },
     "Regular" : {
       "localizations" : {
@@ -1485,6 +1549,9 @@
           }
         }
       }
+    },
+    "Restart app first" : {
+
     },
     "Restart last selected app" : {
       "localizations" : {
@@ -1696,6 +1763,9 @@
         }
       }
     },
+    "Select a device from the list." : {
+
+    },
     "Select a simulator from the list." : {
       "localizations" : {
         "ar" : {
@@ -1705,6 +1775,9 @@
           }
         }
       }
+    },
+    "Select an app to browse its data container." : {
+
     },
     "Select Color" : {
       "localizations" : {
@@ -1866,6 +1939,12 @@
         }
       }
     },
+    "Simulators" : {
+
+    },
+    "Size" : {
+
+    },
     "Smart Invert" : {
       "localizations" : {
         "ar" : {
@@ -1905,6 +1984,9 @@
           }
         }
       }
+    },
+    "State" : {
+
     },
     "Status Bar" : {
       "localizations" : {
@@ -2035,6 +2117,9 @@
           }
         }
       }
+    },
+    "Unpair" : {
+
     },
     "Uppercase Hex Strings" : {
       "localizations" : {
