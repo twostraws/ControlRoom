@@ -6,14 +6,37 @@
 //  Copyright © 2020 Paul Hudson. All rights reserved.
 //
 
+import Combine
 import MapKit
 import SwiftUI
 import CoreLocation
 
-/// Map view to change simulated user's position
+/// Map view to change a simulator's simulated position
 struct LocationView: View {
     @ObservedObject var controller: SimulatorsController
     let simulator: Simulator
+
+    var body: some View {
+        LocationPickerView(
+            instructions: "Move the map, paste in coordinates or search for a location, then click Activate to update the simulator to match your centered coordinate.",
+            activate: { coordinate in
+                SimCtl.execute(.location(deviceId: simulator.udid, latitude: coordinate.latitude, longitude: coordinate.longitude))
+            }
+        )
+    }
+}
+
+/// Map view to pick a position and send it somewhere: to a simulator or to a physical device.
+struct LocationPickerView: View {
+    /// Explains what Activate does to the thing being controlled.
+    let instructions: LocalizedStringKey
+    /// The outcome of the last change, where the caller has one to report.
+    var status = ""
+    /// Sends the chosen coordinate to the simulator or device.
+    let activate: (CLLocationCoordinate2D) -> Void
+    /// Stops simulating a location. Nil where that isn't possible, which hides the button.
+    var clear: (() -> Void)?
+
     static let defaultLat = 37.323056
     static let defaultLong = -122.031944
 
@@ -70,7 +93,7 @@ struct LocationView: View {
     var body: some View {
         Form {
             VStack {
-                Text("Move the map, paste in coordinates or search for a location, then click Activate to update the simulator to match your centered coordinate.")
+                Text(instructions)
 
                 GeometryReader { proxy in
                     HStack {
@@ -151,9 +174,20 @@ struct LocationView: View {
                     Toggle("Jitter location", isOn: $isJittering)
                         .toggleStyle(.checkbox)
                     Button("Activate", action: changeLocation)
+                    if clear != nil {
+                        Button("Stop Simulating", action: stopSimulating)
+                    }
                     Button("Save") {
                         isShowingNewLocationAlert.toggle()
                     }
+                }
+
+                if status.isNotEmpty {
+                    Text(status)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
                 }
             }
         }
@@ -181,7 +215,15 @@ struct LocationView: View {
         let coordinate = jitteredLocation ?? currentLocation.center
         pinnedLocation = coordinate
 
-        SimCtl.execute(.location(deviceId: simulator.udid, latitude: coordinate.latitude, longitude: coordinate.longitude))
+        activate(coordinate)
+    }
+
+    /// Stops simulating a location, and stops jittering so it isn't switched straight back on.
+    func stopSimulating() {
+        isJittering = false
+        jitteredLocation = nil
+        pinnedLocation = nil
+        clear?()
     }
 
     /// Takes the entered query and performs a local search. If the query is a pasted-in coordinate,
