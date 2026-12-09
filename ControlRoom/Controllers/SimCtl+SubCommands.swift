@@ -549,7 +549,9 @@ extension SimCtl {
         }
 
         init(rawValue: String) {
-          if let url = URL(string: rawValue) {
+          // "Desktop" is how the default is stored. It also parses as a relative URL, as does any bare
+          // word, and nothing can be saved to one of those, so only a file URL counts as another folder.
+          if let url = URL(string: rawValue), url.isFileURL {
             self = .other(url)
           } else {
             self = .desktop

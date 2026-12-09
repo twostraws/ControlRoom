@@ -36,5 +36,7 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Do you want to allow automation for this app?</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Control Room records the screen of a connected iPhone or iPad. macOS treats a device’s screen as a camera.</string>
 </dict>
 </plist>

@@ -14,6 +14,8 @@ struct SimulatorSidebarView: View {
     var simulator: Simulator
     let canShowContextualMenu: Bool
 
+    @EnvironmentObject var monitor: MonitorController
+
     @State private var action: Action?
     @State private var newName: String
 
@@ -23,40 +25,14 @@ struct SimulatorSidebarView: View {
         self._newName = State(initialValue: simulator.name)
     }
 
-    private var simulatorSummary: String {
-        [simulator.name, (simulator.runtime?.version).map { "(\($0))" }]
-            .compactMap { $0 }
-            .joined(separator: " ")
-    }
-
-    private var statusImage: NSImage {
-        let name: NSImage.Name
-
-        switch simulator.state {
-        case .booting:
-            name = NSImage.statusPartiallyAvailableName
-        case .shuttingDown:
-            name = NSImage.statusPartiallyAvailableName
-        case .booted:
-            name = NSImage.statusAvailableName
-        default:
-            name = NSImage.statusNoneName
-        }
-
-        return NSImage(named: name)!
-    }
-
     var body: some View {
-        HStack(spacing: 2) {
-            Image(nsImage: statusImage)
-            Image(nsImage: simulator.image)
-                .resizable()
-                .aspectRatio(1.0, contentMode: .fit)
-                .frame(maxWidth: 24, alignment: .center)
-                .padding(.top, 2)
-                .shadow(color: .primary, radius: 1)
-            Text(simulatorSummary)
-        }
+        // The same row the device list uses, so simulators and devices read alike.
+        SidebarDeviceRow(
+            statusColor: simulator.state.statusColor,
+            symbolName: simulator.deviceFamily.symbolName,
+            title: simulator.name,
+            subtitle: simulator.sidebarSubtitle
+        )
         .frame(alignment: .leading)
         .contextMenu(
             ContextMenu(shouldDisplay: canShowContextualMenu) {
@@ -69,7 +45,18 @@ struct SimulatorSidebarView: View {
                 Button("Create snapshot...") { performAction(.createSnapshot) }
                 Button("Delete...") { action = .delete }
                 Divider()
+
+                if DeviceHub.isAvailable {
+                    Button("Open in Device Hub") { DeviceHub.open(deviceID: simulator.udid) }
+                        .disabled(simulator.state != .booted)
+                }
+
                 Button("Open in Finder") { performAction(.openRoot) }
+                Divider()
+                Button(monitor.isMonitoring(simulator.udid) ? "Stop Monitoring" : "Start Monitoring") {
+                    monitor.toggle(MonitorTarget(simulator: simulator))
+                }
+                .disabled(simulator.state != .booted && monitor.isMonitoring(simulator.udid) == false)
             }
         )
         .sheet(item: $action) { action in
@@ -122,5 +109,49 @@ struct SimulatorSidebarView: View {
 struct SimulatorSidebarView_Previews: PreviewProvider {
     static var previews: some View {
         SimulatorSidebarView(simulator: .example, canShowContextualMenu: true)
+            .environmentObject(MonitorController())
+    }
+}
+
+extension Simulator.State {
+    /// How the state reads in the simulator list, e.g. "Booted". Nil when the state isn't known.
+    var displayName: String? {
+        switch self {
+        case .unknown: return nil
+        case .creating: return "Creating"
+        case .booting: return "Booting"
+        case .booted: return "Booted"
+        case .shuttingDown: return "Shutting Down"
+        case .shutdown: return "Shutdown"
+        }
+    }
+
+    /// The dot in the simulator list: green when booted, yellow on the way up or down, gray otherwise.
+    var statusColor: Color {
+        switch self {
+        case .booted: return .green
+        case .booting, .shuttingDown, .creating: return .yellow
+        case .shutdown, .unknown: return .gray
+        }
+    }
+}
+
+extension SimCtl.DeviceFamily {
+    /// The SF Symbol that pictures this kind of simulator.
+    var symbolName: String {
+        switch self {
+        case .iPhone: return "iphone"
+        case .iPad: return "ipad"
+        case .tv: return "appletv"
+        case .watch: return "applewatch"
+        case .visionPro: return "visionpro"
+        }
+    }
+}
+
+extension Simulator {
+    /// The line under a simulator's name in the list, e.g. "iOS 26.3 • Booted".
+    var sidebarSubtitle: String {
+        [runtime?.name, state.displayName].compactMap { $0 }.joined(separator: " • ")
     }
 }
