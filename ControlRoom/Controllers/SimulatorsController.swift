@@ -44,7 +44,11 @@ class SimulatorsController: ObservableObject {
 
     private(set) var deviceTypes = [DeviceType]()
     private(set) var runtimes = [Runtime]()
-    private var timer: Timer?
+    private let snapshotQueue = DispatchQueue(label: "com.hackingwithswift.ControlRoom.snapshots", qos: .utility)
+    private var snapshotTimer: DispatchSourceTimer?
+    private let autoLoad: Bool
+    private let snapshotLoader: (String) -> [Snapshot]
+    private let snapshotRefreshInterval: TimeInterval
 
     @AppStorage("CRSidebar_FilterText") private var filterText = ""
 
@@ -71,25 +75,40 @@ class SimulatorsController: ObservableObject {
     @ObservedObject var preferences: Preferences
     private var cancellables = Set<AnyCancellable>()
 
-    init(preferences: Preferences) {
+    init(
+        preferences: Preferences,
+        autoLoad: Bool = true,
+        snapshotLoader: @escaping (String) -> [Snapshot] = SnapshotCtl.getSnapshots,
+        snapshotRefreshInterval: TimeInterval = 5
+    ) {
         self.preferences = preferences
+        self.autoLoad = autoLoad
+        self.snapshotLoader = snapshotLoader
+        self.snapshotRefreshInterval = snapshotRefreshInterval
 
-        XcodeCommandLineToolsController.selectedCommandLineTool()
-            .receive(on: DispatchQueue.main)
-            .sink { tool in
-                if tool != .empty {
-                    self.loadSimulators()
-                } else {
-                    self.loadingStatus = .invalidCommandLineTool
+        if autoLoad {
+            XcodeCommandLineToolsController.selectedCommandLineTool()
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] tool in
+                    guard let self else { return }
+                    if tool != .empty {
+                        self.loadSimulators()
+                    } else {
+                        self.loadingStatus = .invalidCommandLineTool
+                    }
                 }
-            }
-            .store(in: &cancellables)
+                .store(in: &cancellables)
+        }
 
         preferences.objectDidChange
             .sink { [weak self] in
                 self?.filterSimulators()
             }
             .store(in: &cancellables)
+    }
+
+    deinit {
+        snapshotTimer?.cancel()
     }
 
     /// Fetches all simulators from simctl.
@@ -196,11 +215,14 @@ class SimulatorsController: ObservableObject {
         let selectableIDs = Set(filtered.map(\.udid))
         let newSelection = oldSelection.intersection(selectableIDs)
 
-        selectedSimulatorIDs = newSelection
+        if newSelection != oldSelection {
+            selectedSimulatorIDs = newSelection
+        }
     }
 
     private func loadApplications() {
         guard
+            autoLoad,
             let selectedDeviceUDID = selectedSimulatorIDs.first
             else { return }
 
@@ -213,30 +235,26 @@ class SimulatorsController: ObservableObject {
     }
 
     private func loadSnapshots() {
-        guard
-            let selectedDeviceUDID = selectedSimulatorIDs.first
-            else { return }
+        snapshotTimer?.cancel()
+        snapshotTimer = nil
 
-        DispatchQueue.main.async {
-            self.snapshots = SnapshotCtl.getSnapshots(deviceId: selectedDeviceUDID)
+        guard let selectedDeviceUDID = selectedSimulatorIDs.first else {
+            snapshots = []
+            return
         }
 
-        timer?.invalidate()
-
-        timer = .init(timeInterval: 5, repeats: true) { _ in
-            DispatchQueue.main.async {
-                self.snapshots = SnapshotCtl.getSnapshots(deviceId: selectedDeviceUDID)
+        let timer = DispatchSource.makeTimerSource(queue: snapshotQueue)
+        timer.schedule(deadline: .now(), repeating: snapshotRefreshInterval)
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            let loadedSnapshots = self.snapshotLoader(selectedDeviceUDID)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.selectedSimulatorIDs.first == selectedDeviceUDID else { return }
+                self.snapshots = loadedSnapshots
             }
         }
-
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let timer = self?.timer else { return }
-
-            let runLoop = RunLoop.current
-            runLoop.add(timer, forMode: .default)
-            runLoop.run()
-        }
-
+        snapshotTimer = timer
+        timer.resume()
     }
 
 }

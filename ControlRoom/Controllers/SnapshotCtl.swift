@@ -12,11 +12,34 @@ import Combine
 enum SnapshotCtl: CommandLineCommandExecuter {
     typealias Error = CommandLineError
 
+    private static let pathLock = NSLock()
+    private static var _devicesPath = ""
+    private static var _snapshotsPath = ""
+
     static var launchPath = ""
-    static var snapshotsPath = ""
-    static var devicesPath = "" {
-        didSet {
-            snapshotsPath = devicesPath + "/.snapshots"
+    static var snapshotsPath: String {
+        get {
+            pathLock.lock()
+            defer { pathLock.unlock() }
+            return _snapshotsPath
+        }
+        set {
+            pathLock.lock()
+            _snapshotsPath = newValue
+            pathLock.unlock()
+        }
+    }
+    static var devicesPath: String {
+        get {
+            pathLock.lock()
+            defer { pathLock.unlock() }
+            return _devicesPath
+        }
+        set {
+            pathLock.lock()
+            _devicesPath = newValue
+            _snapshotsPath = newValue + "/.snapshots"
+            pathLock.unlock()
         }
     }
 
